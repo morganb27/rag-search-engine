@@ -15,6 +15,7 @@ def main() -> None:
     tf_parser = subparsers.add_parser("tf", help="Get term frequency for a term in a document")
     idf_parser = subparsers.add_parser("idf", help="Calculate the IDF score of a term across all documents")
     tfidf_parser = subparsers.add_parser("tfidf", help="Calculate the TF-IDF score of a term in a document")
+    bm25_idf_parser = subparsers.add_parser("bm25idf", help="Get BM25 IDF score for a given term")
 
     search_parser.add_argument("query", type=str, help="Search query")
 
@@ -25,6 +26,8 @@ def main() -> None:
 
     tfidf_parser.add_argument("doc_id", type=int, help="Document ID")
     tfidf_parser.add_argument("term", type=str, help="Term to search")
+
+    bm25_idf_parser.add_argument("term", type=str, help="Term to get BM25 IDF score for")
 
     args = parser.parse_args()
 
@@ -84,6 +87,20 @@ def main() -> None:
             token = tokenize_term(args.term)
             tf_idf = inverted_index.get_tfidf(args.doc_id, token)
             print(f"TF-IDF score of '{args.term}' in document '{args.doc_id}': {tf_idf:.2f}")
+        
+        case "bm25idf":
+            print(f"Calculating BM25 score of: {args.term}")
+            inverted_index = InvertedIndex()
+            try:
+                inverted_index.load()
+            except FileNotFoundError:
+                print("Error: index not found. Please run the 'build' command first.")
+                exit(1)
+            token = tokenize_term(args.term)
+            bm25idf = inverted_index.get_bm25_idf(token)
+            print(f"BM25 IDF score of '{args.term}': {bm25idf:.2f}")
+
+
         
         case _:
             parser.print_help()
